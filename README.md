@@ -1,5 +1,20 @@
 # QuotaBar — Codex + Claude
-Versão 0.3.1 experimental para Windows 11. Monitor de limites de uso disponíveis (não quantidade absoluta de tokens) que se posiciona na região livre à esquerda dos ícones centrais da barra de tarefas. É uma janela auxiliar sem bordas, não uma extensão nativa da barra. Não modifica Explorer nem o registro. Projetado para barra horizontal inferior, tela primária, ícones centralizados e área livre junto ao clima.
+Versão 0.4.0 para Windows 10 e 11. Monitor de limites de uso disponíveis (não quantidade absoluta de tokens). No Windows 10, abre como widget arrastável na tela secundária, acima da barra de tarefas. A posição é salva por monitor em `%LOCALAPPDATA%\QuotaBar\settings.json`. Se houver só uma tela, usa a principal. No Windows 11, o modo de sobreposição na barra original continua disponível.
+
+## Widget no Windows 10
+
+Execute `iniciar.bat` ou, no PowerShell, `python quotabar.py`. O widget abre na tela secundária. Arraste com o botão esquerdo para ajustar a posição. Um clique abre os detalhes. O botão direito oferece opções para trocar de tela, repor a posição e sair. Para testar a interface com dados fictícios, execute `demo.bat`.
+
+Opções de posição:
+
+```powershell
+python quotabar.py --list-monitors
+python quotabar.py --widget --monitor primary
+python quotabar.py --widget --monitor secondary --width 400 --height 80
+python quotabar.py --taskbar --monitor secondary --manual-layout --offset 80 --width 350
+```
+
+No modo de barra, `--offset` mede a distância em pixels físicos desde a borda esquerda da barra selecionada. A sobreposição é mostrada apenas quando há espaço na metade esquerda. Na tela secundária, selecione o modo manual. O widget é a opção recomendada para o Windows 10 porque pode ser movido livremente sem cobrir os botões da barra.
 
 ## Ajustes da versão 0.3.1
 - Independente do Claudiômetro: consulta `claude -p "/usage" --output-format json --no-session-persistence` a cada 120 segundos.
@@ -13,9 +28,9 @@ Versão 0.3.1 experimental para Windows 11. Monitor de limites de uso disponíve
 Requer Python 3.9+ com Tkinter, Codex CLI e Claude Code autenticados nas respectivas assinaturas. Não requer os monitores do ESP32. Pode coexistir com os dois projetos e com os ESPs. Abra PowerShell na pasta extraída:
 ```powershell
 python -m pip install -r requirements.txt
-python quotabar.py --demo --manual-layout --offset 100 --width 350
+python quotabar.py --demo --widget --monitor secondary
 ```
-Os valores de demonstração são identificados e fictícios. Se o painel sobrepuser algum ícone, feche com botão direito > Sair (ou Ctrl+C no terminal). Ajuste --offset e --width (pixels físicos); se necessário use modo automático.
+Os valores de demonstração são identificados e fictícios. Se o widget estiver em um lugar inconveniente, arraste-o ou use o menu de contexto. Para o modo de barra, ajuste `--offset` e `--width` em pixels físicos.
 
 ## Uso real
 Antes de abrir o painel, teste a consulta Claude diretamente:
@@ -25,11 +40,11 @@ python quotabar.py --claude-once
 ```powershell
 python quotabar.py
 ```
-O modo automático tenta identificar controles acessíveis da barra pelo UI Automation, procurando um vão sem colisões na metade esquerda. Se não encontrar, oculta o painel (pressione Ctrl+C e tente o modo manual somente após verificar o espaço livre):
+No Windows 11, o modo automático da barra tenta identificar controles acessíveis pelo UI Automation, procurando um vão sem colisões na metade esquerda. Se não encontrar, oculta o painel. Para usar o modo manual:
 ```powershell
-python quotabar.py --manual-layout --offset 100 --width 350
+python quotabar.py --taskbar --manual-layout --offset 100 --width 350
 ```
-O modo manual não verifica sobreposição de ícones, portanto ajuste após mudanças no tamanho da tela ou configuração da barra. Clique com botão esquerdo para detalhes/renovação; direito para sair. O painel é ocultado quando detecta tela cheia na tela primária. Barra em outra posição, múltiplos monitores, auto-ocultação e diferentes versões do Explorer podem exigir ajustes. Não é necessário regravar ESP32 nem conectar USB. Após validar, pode criar um atalho para pythonw.exe com caminho absoluto do quotabar.py e argumentos desejados, na pasta shell:startup, para iniciar ao entrar no Windows; não instala inicialização automática sozinho.
+O modo manual não verifica sobreposição de ícones, portanto ajuste após mudanças no tamanho da tela ou configuração da barra. Clique com botão esquerdo para detalhes/renovação; direito para sair. A sobreposição é ocultada quando detecta tela cheia no monitor escolhido. Barras laterais e auto-ocultação podem exigir ajustes. Não é necessário regravar ESP32 nem conectar USB. Após validar, pode criar um atalho para pythonw.exe com caminho absoluto do quotabar.py e argumentos desejados, na pasta shell:startup, para iniciar ao entrar no Windows; não instala inicialização automática sozinho.
 
 ## Fonte dos dados
 Codex: protocolo do Codex App Server local autenticado, baseado no Codex-O-Meter v0.6.1 (https://github.com/bbvizzotto-run/codex-o-meter). Consulta account/rateLimits/read; nenhum prompt. O intervalo padrão é 60 segundos. --codex permite informar o executável nativo.
@@ -44,7 +59,7 @@ Se houver qualquer crash nativo persistente no modo automático, teste `python q
 ```powershell
 python -m unittest discover -s tests -v
 ```
-Dez testes locais cobrem normalização, expiração, escolha do vão, retorno /usage e as verificações de segurança da consulta. A janela Windows, a integração UI Automation e a conta real ainda precisam de validação no Windows 11 do usuário.
+Os testes locais cobrem normalização, expiração, escolha do vão, posicionamento em múltiplas telas, retorno /usage e as verificações de segurança da consulta. A interface é testada no Windows 10 com duas telas. As contas reais exigem Codex CLI e Claude Code autenticados.
 
 ## Licença
 MIT. O módulo codex_client.py deriva de código de Bruno B. Vizzotto, do projeto Codex-O-Meter, sob MIT.
