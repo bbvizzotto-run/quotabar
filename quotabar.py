@@ -4,7 +4,7 @@ import ctypes
 from ctypes import wintypes
 import os, queue, sys, threading, time
 import tkinter as tk
-from quota import codex_snapshot,value,choose_gap
+from quota import codex_snapshot,value,choose_gap,reset_countdown
 from claude_client import read_usage, UnsupportedUsage
 from codex_client import Codex,normalize
 from windows_layout import (monitors, select_monitor, clamp, default_position,
@@ -177,7 +177,8 @@ def main():
                     v=value(s,label,now); w=s.get('windows',{}).get(label,{})
                     r=w.get('reset_at')
                     reset=time.strftime('%d/%m %H:%M',time.localtime(r)) if r else '—'
-                    lines.append(f'   {label}: {v if v is not None else "—"}% disponível | renova {reset}')
+                    countdown=reset_countdown(s,label,now,full=True)
+                    lines.append(f'   {label}: {v if v is not None else "—"}% disponível | renova em {countdown or "—"} ({reset})')
                 lines.append('   Última leitura: '+(time.strftime('%d/%m %H:%M',time.localtime(s['at'])) if s.get('at') else '—'))
             text.config(text='\n'.join(lines)); details.after(1000,refresh)
         refresh()
@@ -266,12 +267,15 @@ def main():
             if age is not None and age>2*(args.interval if name=='Codex' else args.claude_interval): stale=True
             fontname=('Segoe UI',-max(12,min(18,int(h*.27))),'bold')
             pctfont=('Segoe UI',-max(12,min(17,int(h*.25),int(cell/9))),'bold')
-            canvas.create_text(x+cell/2,h*.24,text=name+(' •' if stale else ' · demo' if args.demo else ''),fill=dim if stale else fg,font=fontname)
+            canvas.create_text(x+cell/2,h*.18,text=name+(' •' if stale else ' · demo' if args.demo else ''),fill=dim if stale else fg,font=fontname)
             for j,label in enumerate(('5h','7d')):
                 v=value(s,label,now); center=x+cell*(.25+j*.5)
                 color=dim if v is None or stale else '#dc5757' if v<20 else '#be8a12' if v<50 else '#16834d' if not dark else '#6fd3a0'
-                canvas.create_text(center,h*.60,text=f'{label} {v if v is not None else "—"}'+('%' if v is not None else ''),fill=color,font=pctfont)
-                barw=cell*.39; y=h*.84
+                canvas.create_text(center,h*.47,text=f'{label} {v if v is not None else "—"}'+('%' if v is not None else ''),fill=color,font=pctfont)
+                countdown=reset_countdown(s,label,now)
+                timerfont=('Segoe UI',-max(10,min(13,int(h*.17),int(cell/14))))
+                canvas.create_text(center,h*.70,text=f'em {countdown}' if countdown else 'renova —',fill=dim if stale else fg,font=timerfont)
+                barw=cell*.39; y=h*.90
                 canvas.create_line(center-barw/2,y,center+barw/2,y,fill='#55606c' if dark else '#c2cfdf',width=3)
                 if v is not None and v>0: canvas.create_line(center-barw/2,y,center-barw/2+barw*v/100,y,fill=color,width=3)
     def show_at(geom):
@@ -350,7 +354,7 @@ def main():
         if stop.is_set(): return
         raise_panel()
         root.after(5000,contingency)
-    print('QuotaBar v0.4.0 iniciado. Botao direito no painel para mover ou sair.',flush=True)
+    print('QuotaBar v0.4.1 iniciado. Botao direito no painel para mover ou sair.',flush=True)
     if not widget_mode and not args.manual_layout: print('Se o painel nao aparecer, confira a area livre e tente --manual-layout.',flush=True)
     root.protocol('WM_DELETE_WINDOW',exit_app)
     # Allow terminating from console or the details window.

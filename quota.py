@@ -1,4 +1,5 @@
 """Normalize quota snapshots; no secrets, prompts or inferred quota values."""
+import math
 def codex_snapshot(packet, now):
     windows = {}
     for key,label in [('primary','5h'),('secondary','7d')]:
@@ -16,6 +17,23 @@ def value(snapshot,label,now):
     w=snapshot.get('windows',{}).get(label)
     if not w or (w.get('reset_at') is not None and w['reset_at']<=now): return None
     return round(w['remaining'])
+
+def reset_countdown(snapshot,label,now,full=False):
+    """Time until a confirmed reset, rounded up to the next minute."""
+    w=snapshot.get('windows',{}).get(label)
+    reset=w.get('reset_at') if isinstance(w,dict) else None
+    if isinstance(reset,bool) or not isinstance(reset,(int,float)) or not math.isfinite(reset): return None
+    seconds=reset-now
+    if seconds<=0: return None
+    if seconds<60: return '<1m'
+    minutes=math.ceil(seconds/60)
+    days, remainder=divmod(minutes,24*60)
+    hours, minutes=divmod(remainder,60)
+    if full:
+        return f'{days}d {hours}h {minutes}m' if days else f'{hours}h {minutes}m' if hours else f'{minutes}m'
+    if days: return f'{days}d{hours:02d}h'
+    if hours: return f'{hours}h{minutes:02d}m'
+    return f'{minutes}m'
 
 def choose_gap(left,right,occupied,offset=95,min_width=250,max_width=350):
     """Find a free span in the left portion, leaving padding around controls."""

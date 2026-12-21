@@ -1,5 +1,5 @@
 # QuotaBar — Codex + Claude
-Versão 0.4.0 para Windows 10 e 11. Monitor de limites de uso disponíveis (não quantidade absoluta de tokens). No Windows 10, abre como widget arrastável na tela secundária, acima da barra de tarefas. A posição é salva por monitor em `%LOCALAPPDATA%\QuotaBar\settings.json`. Se houver só uma tela, usa a principal. No Windows 11, o modo de sobreposição na barra original continua disponível.
+Versão 0.4.1 para Windows 10 e 11. Monitor de limites de uso disponíveis (não quantidade absoluta de tokens). Cada limite de 5 horas e 7 dias mostra também uma contagem regressiva até a renovação. No Windows 10, abre como widget arrastável na tela secundária, acima da barra de tarefas. A posição é salva por monitor em `%LOCALAPPDATA%\QuotaBar\settings.json`. Se houver só uma tela, usa a principal. No Windows 11, o modo de sobreposição na barra original continua disponível.
 
 ## Widget no Windows 10
 

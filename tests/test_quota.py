@@ -1,7 +1,7 @@
 import datetime as dt
 import unittest
 from zoneinfo import ZoneInfo
-from quota import codex_snapshot,choose_gap,value
+from quota import codex_snapshot,choose_gap,value,reset_countdown
 from claude_client import parse_usage,reset_epoch,UnsupportedUsage
 class TestQuota(unittest.TestCase):
     def test_codex_windows(self):
@@ -9,6 +9,12 @@ class TestQuota(unittest.TestCase):
         self.assertEqual(value(s,'5h',101),73)
         self.assertEqual(value(s,'7d',101),9)
         self.assertIsNone(value(s,'5h',461))
+    def test_reset_countdown(self):
+        s={'windows':{'5h':{'reset_at':100+4*3600+11*60},'7d':{'reset_at':100+3*86400+4*3600}}}
+        self.assertEqual(reset_countdown(s,'5h',100),'4h11m')
+        self.assertEqual(reset_countdown(s,'7d',100),'3d04h')
+        self.assertEqual(reset_countdown(s,'5h',100+4*3600+11*60-30),'<1m')
+        self.assertIsNone(reset_countdown(s,'5h',100+4*3600+11*60))
     def test_gap(self):
         self.assertEqual(choose_gap(0,960,[(0,95),(540,620),(620,690)],100,250,350),(103,350))
     def test_no_gap(self):
