@@ -34,14 +34,3 @@ def reset_countdown(snapshot,label,now,full=False):
     if days: return f'{days}d{hours:02d}h'
     if hours: return f'{hours}h{minutes:02d}m'
     return f'{minutes}m'
-
-def choose_gap(left,right,occupied,offset=95,min_width=250,max_width=350):
-    """Find a free span in the left portion, leaving padding around controls."""
-    start=left+offset
-    for a,b in sorted(occupied):
-        a,b=a-8,b+8
-        if b<=start: continue
-        if a-start>=min_width: return (start,min(max_width,a-start))
-        if a<right: start=max(start,b)
-        if start>=right: return None
-    return (start,min(max_width,right-start)) if right-start>=min_width else None
